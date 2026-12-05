@@ -1,9 +1,8 @@
 require "net/http"
 
 class HttpRequest
-  def initialize(url, proxy: false, headers: {})
+  def initialize(url, headers: {})
     @url = url
-    @proxy = proxy
     @headers = headers
   end
 
@@ -34,17 +33,8 @@ class HttpRequest
 
     yield request if block_given?
 
-    http_client.start(@url.hostname, @url.port, use_ssl: @url.scheme == "https") do |http|
+    Net::HTTP.start(@url.hostname, @url.port, use_ssl: @url.scheme == "https") do |http|
       http.request(request)
-    end
-  end
-
-  def http_client
-    if @proxy
-      proxy = URI.parse(Rails.application.credentials.proxy_url!)
-      Net::HTTP::Proxy(proxy.host, proxy.port, proxy.user, proxy.password)
-    else
-      Net::HTTP
     end
   end
 end
